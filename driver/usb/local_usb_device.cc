@@ -750,6 +750,10 @@ Status LocalUsbDevice::AsyncBulkInTransfer(uint8_t endpoint,
 
   RETURN_IF_ERROR(CheckForNullHandle(__func__));
 
+  // Keep Coral bulk IN endpoints pending without a transfer timeout.
+  const TimeoutMillis effective_timeout_msec =
+      (endpoint == 1 || endpoint == 2) ? 0 : timeout_msec;
+
   // Allocate transfer control block.
   libusb_transfer* transfer_control = NewAsyncTransfer();
 
@@ -763,7 +767,7 @@ Status LocalUsbDevice::AsyncBulkInTransfer(uint8_t endpoint,
   libusb_fill_bulk_transfer(transfer_control, libusb_handle_,
                             endpoint | LIBUSB_ENDPOINT_IN, data_in.data(),
                             data_in.length(), LibUsbDataInCallback,
-                            callback_obj, timeout_msec);
+                            callback_obj, effective_timeout_msec);
 
   transfer_control->flags |= LIBUSB_TRANSFER_FREE_TRANSFER;
 
@@ -787,6 +791,10 @@ Status LocalUsbDevice::AsyncInterruptInTransfer(uint8_t endpoint,
 
   RETURN_IF_ERROR(CheckForNullHandle(__func__));
 
+  // Keep the Coral interrupt IN endpoint pending without a transfer timeout.
+  const TimeoutMillis effective_timeout_msec =
+      (endpoint == 3) ? 0 : timeout_msec;
+
   // Allocate transfer control block.
   libusb_transfer* transfer_control = NewAsyncTransfer();
 
@@ -800,7 +808,7 @@ Status LocalUsbDevice::AsyncInterruptInTransfer(uint8_t endpoint,
   libusb_fill_interrupt_transfer(transfer_control, libusb_handle_,
                                  endpoint | LIBUSB_ENDPOINT_IN, data_in.data(),
                                  data_in.length(), LibUsbDataInCallback,
-                                 callback_obj, timeout_msec);
+                                 callback_obj, effective_timeout_msec);
 
   transfer_control->flags |= LIBUSB_TRANSFER_FREE_TRANSFER;
 
